@@ -98,8 +98,26 @@
     <script>
         // Инициализируем Telegram Web App
         const tg = window.Telegram.WebApp;
-        tg.ready(); // Сообщаем Telegram, что приложение полностью загрузилось
-        tg.expand(); // Раскрываем окно на максимум для удобства
+        tg.ready(); 
+        tg.expand(); 
+
+        // --- ЛОГИКА ДЛЯ СОХРАНЕНИЯ СОСТОЯНИЯ ---
+
+        // При загрузке страницы проверяем, есть ли сохраненные данные в памяти телефона
+        window.onload = function() {
+            const savedNorm = localStorage.getItem('water_daily_norm');
+            const savedReminders = localStorage.getItem('water_reminders_interval');
+
+            // Если нашли сохраненную норму — подставляем её в поле ввода
+            if (savedNorm) {
+                document.getElementById('daily_norm').value = savedNorm;
+            }
+
+            // Если нашли сохраненный интервал — выбираем нужный пункт в выпадающем списке
+            if (savedReminders) {
+                document.getElementById('reminders').value = savedReminders;
+            }
+        };
 
         // Функция быстрой установки объема по клику на кнопки-пресеты
         function setVolume(ml) {
@@ -113,13 +131,15 @@
             const dailyNorm = document.getElementById('daily_norm').value;
             const reminders = document.getElementById('reminders').value;
 
-            // Простая валидация: пользователь должен ввести хотя бы объем или настраивать профиль
             if (!customVolume && !dailyNorm) {
                 alert("Пожалуйста, укажите объем жидкости или настройте норму!");
                 return;
             }
 
-            // Формируем JSON-объект с данными для отправки боту
+            // Сохраняем настройки в память телефона перед отправкой
+            localStorage.setItem('water_daily_norm', dailyNorm);
+            localStorage.setItem('water_reminders_interval', reminders);
+
             const data = {
                 drink_type: drinkType,
                 volume: parseInt(customVolume) || 0,
@@ -127,8 +147,6 @@
                 reminders_interval: parseInt(reminders) || 0
             };
 
-            // Отправляем данные в Telegram-бот. 
-            // Telegram автоматически закроет приложение и "напишет" этот JSON боту от лица юзера.
             tg.sendData(JSON.stringify(data));
         }
     </script>
