@@ -19,7 +19,7 @@
         /* Анимация блика на кнопке сохранения */
         @keyframes shimmer {
             0% { left: -150%; }
-            50% { left: -150%; } /* Пауза между бликами */
+            50% { left: -150%; } 
             100% { left: 150%; }
         }
 
@@ -49,9 +49,9 @@
 <body class="p-4 flex flex-col justify-between min-h-screen">
 
     <div class="space-y-5">
-        <!-- ШАПКА ПО ТЗ: Капля слева, тексты прижаты влево -->
+        <!-- ШАПКА -->
         <div class="flex items-center gap-3.5 pt-2">
-            <!-- Твоя идеальная капля (SVG вектор без фона) -->
+            <!-- Капля SVG вектор без фона -->
             <svg class="w-12 h-12 text-blue-400 drop-shadow-[0_0_8px_rgba(56,189,248,0.5)]" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
                 <path d="M12 2C12 2 6 10 6 16C6 19.3137 8.68629 22 12 22C15.3137 22 18 19.3137 18 16C18 10 12 2 12 2Z"/>
             </svg>
@@ -63,7 +63,18 @@
 
         <hr class="border-slate-800/80">
 
-        <!-- РАЗДЕЛ: ДОБАВИТЬ НАПИТОК (поменяли название и эмодзи стакана) -->
+        <!-- [НОВОЕ] ПРОГРЕСС-БАР ПО ТЗ (Голубенький, с процентами сверху) -->
+        <div class="space-y-2 px-1">
+            <div class="flex justify-between items-end">
+                <span class="text-[10px] uppercase font-bold tracking-wider text-slate-500">Прогресс за сегодня</span>
+                <span id="progress_text" class="text-lg font-black text-blue-400 drop-shadow-[0_0_6px_rgba(56,189,248,0.3)]">0% (0 / 2000 мл)</span>
+            </div>
+            <div class="w-full bg-slate-800/60 rounded-full h-3.5 overflow-hidden border border-slate-700/40">
+                <div id="progress_bar" class="bg-blue-400 h-full rounded-full transition-all duration-500 ease-out shadow-[0_0_8px_rgba(56,189,248,0.5)]" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- РАЗДЕЛ: ДОБАВИТЬ НАПИТОК -->
         <div class="bg-slate-800/40 p-4 rounded-2xl border border-slate-700/40 space-y-4">
             <h2 class="text-base font-semibold text-blue-300 flex items-center gap-2">
                 <span>🥤</span> <span>Добавить напиток</span>
@@ -99,10 +110,9 @@
             </div>
         </div>
 
-        <!-- КНОПКА НАСТРОЕК (Шестеренка слева под добавлением выпитого) -->
+        <!-- КНОПКА НАСТРОЕК -->
         <div class="flex justify-start px-1">
             <button type="button" onclick="toggleSettings()" class="group flex items-center gap-2 text-slate-400 hover:text-blue-400 transition-colors duration-200">
-                <!-- Иконка шестеренки с анимацией поворота -->
                 <svg class="w-5 h-5 transform group-hover:rotate-90 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
@@ -111,23 +121,22 @@
             </button>
         </div>
 
-        <!-- СКРЫТОЕ МЕНЮ НАСТРОЕК (Раскрывается плавно) -->
+        <!-- СКРЫТОЕ МЕНЮ НАСТРОЕК -->
         <div id="settings_section" class="max-h-0 overflow-hidden opacity-0 transition-all duration-500 ease-in-out bg-slate-800/20 rounded-2xl border border-transparent">
-            <!-- Внутренний контейнер с отступами, чтобы анимация высоты не дергалась -->
             <div class="p-4 space-y-4">
-                <h3 class="text-sm font-bold text-blue-300 uppercase tracking-wider">⚙️ Параметры профиля</h3>
+                <h3 class="text-sm font-bold text-blue-300 uppercase tracking-wider">Параметры профиля</h3>
                 
                 <!-- Установка нормы воды -->
                 <div>
                     <label class="block text-[10px] uppercase font-bold tracking-wider text-slate-500 mb-1.5">Дневная норма (мл):</label>
-                    <input type="number" id="daily_norm" value="2000" class="w-full bg-slate-900/90 border border-slate-700/70 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-500 transition">
+                    <input type="number" id="daily_norm" oninput="updateProgressBar()" value="2000" class="w-full bg-slate-900/90 border border-slate-700/70 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-500 transition">
                 </div>
 
                 <!-- Интервал напоминаний -->
                 <div>
                     <label class="block text-[10px] uppercase font-bold tracking-wider text-slate-500 mb-1.5">Напоминания:</label>
                     <select id="reminders" class="w-full bg-slate-900/90 border border-slate-700/70 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-500 transition">
-                        <option value="0">Отключены ❌</option>
+                        <option value="0">Отключены</option>
                         <option value="30">Каждые 30 минут</option>
                         <option value="60">Каждый час</option>
                         <option value="120">Каждые 2 часа</option>
@@ -138,7 +147,7 @@
         </div>
     </div>
 
-    <!-- КНОПКА ОТПРАВКИ (Свечение + Манящий периодический блик) -->
+    <!-- КНОПКА ОТПРАВКИ -->
     <div class="mt-6">
         <button id="submit_btn" onclick="sendDataToBot()" class="shimmer-btn w-full bg-blue-500 hover:bg-blue-600 active:scale-[0.98] text-white font-bold p-4 rounded-2xl shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40 transition duration-200">
             Сохранить
@@ -150,8 +159,19 @@
         tg.ready(); 
         tg.expand(); 
 
-        // Восстановление данных из localStorage при входе
+        // Коэффициенты для расчета чистой воды на фронтенде
+        const DRINK_COEFFICIENTS = {
+            "вода": 1.0,
+            "чай": 0.98,
+            "кофе": 0.90,
+            "сок": 0.86,
+            "молоко": 0.87,
+            "газировка": 0.85
+        };
+
+        // Запуск при старте страницы
         window.onload = function() {
+            // Восстановление настроек профиля
             const savedNorm = localStorage.getItem('water_daily_norm');
             const savedReminders = localStorage.getItem('water_reminders_interval');
 
@@ -161,17 +181,44 @@
             if (savedReminders) {
                 document.getElementById('reminders').value = savedReminders;
             }
+
+            // Логика автоматического сброса прогресса каждый день
+            const todayStr = new Date().toISOString().split('T')[0]; // Получаем дату в формате ГГГГ-ММ-ДД
+            const lastSavedDate = localStorage.getItem('water_last_saved_date');
+
+            if (lastSavedDate !== todayStr) {
+                // Наступил новый день — обнуляем прогресс
+                localStorage.setItem('water_today_amount', '0');
+                localStorage.setItem('water_last_saved_date', todayStr);
+            }
+
+            // Рисуем актуальный прогресс-бар
+            updateProgressBar();
         };
 
-        // Логика плавного переключения видимости настроек
+        // Функция обновления визуального состояния прогресс-бара
+        function updateProgressBar() {
+            const dailyNorm = parseInt(document.getElementById('daily_norm').value) || 2000;
+            const todayAmount = parseFloat(localStorage.getItem('water_today_amount')) || 0;
+
+            // Считаем процент выполнения
+            const percent = dailyNorm > 0 ? Math.round((todayAmount / dailyNorm) * 100) : 0;
+            
+            // Задаем ширину полосы (но не более 100% визуально)
+            const barWidth = Math.min(percent, 100);
+
+            // Обновляем текст и ширину элемента
+            document.getElementById('progress_text').innerText = `${percent}% (${Math.round(todayAmount)} / ${dailyNorm} мл)`;
+            document.getElementById('progress_bar').style.width = `${barWidth}%`;
+        }
+
+        // Логика плавного переключения настроек
         function toggleSettings() {
             const settings = document.getElementById('settings_section');
             if (settings.classList.contains('max-h-0')) {
-                // Раскрываем
                 settings.classList.remove('max-h-0', 'opacity-0', 'border-transparent');
                 settings.classList.add('max-h-[500px]', 'opacity-100', 'border-slate-700/40');
             } else {
-                // Схлопываем
                 settings.classList.remove('max-h-[500px]', 'opacity-100', 'border-slate-700/40');
                 settings.classList.add('max-h-0', 'opacity-0', 'border-transparent');
             }
@@ -183,22 +230,34 @@
 
         function sendDataToBot() {
             const drinkType = document.getElementById('drink_type').value;
-            const customVolume = document.getElementById('custom_volume').value;
-            const dailyNorm = document.getElementById('daily_norm').value;
+            const customVolume = parseInt(document.getElementById('custom_volume').value) || 0;
+            const dailyNorm = parseInt(document.getElementById('daily_norm').value) || 2000;
             const reminders = document.getElementById('reminders').value;
 
-            if (!customVolume && !dailyNorm) {
+            if (customVolume === 0 && !dailyNorm) {
                 alert("Пожалуйста, укажите объем жидкости или настройте норму!");
                 return;
             }
 
+            // Сохраняем настройки
             localStorage.setItem('water_daily_norm', dailyNorm);
             localStorage.setItem('water_reminders_interval', reminders);
 
+            // Рассчитываем и сохраняем добавленную жидкость локально для прогресс-бара
+            if (customVolume > 0) {
+                const coef = DRINK_COEFFICIENTS[drinkType] || 1.0;
+                const addedCleanWater = customVolume * coef;
+                
+                const currentToday = parseFloat(localStorage.getItem('water_today_amount')) || 0;
+                const newTodayTotal = currentToday + addedCleanWater;
+                
+                localStorage.setItem('water_today_amount', newTodayTotal.toFixed(1));
+            }
+
             const data = {
                 drink_type: drinkType,
-                volume: parseInt(customVolume) || 0,
-                daily_norm: parseInt(dailyNorm) || 2000,
+                volume: customVolume,
+                daily_norm: dailyNorm,
                 reminders_interval: parseInt(reminders) || 0
             };
 
