@@ -1,0 +1,136 @@
+<!-- frontend/index.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Water Tracker</title>
+    <!-- Подключаем Telegram Web App SDK. Без него приложение не сможет общаться с ботом -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- Подключаем Tailwind CSS для красивого и быстрого дизайна -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #0f172a; /* Темная тема (Slate 900) */
+            color: #f8fafc;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+    </style>
+</head>
+<body class="p-4 flex flex-col justify-between min-h-screen">
+
+    <div class="space-y-6">
+        <!-- Шапка -->
+        <div class="text-center">
+            <h1 class="text-3xl font-extrabold text-blue-400 flex justify-center items-center gap-2">
+                <span>Water</span> <span class="animate-bounce">💧</span>
+            </h1>
+            <p class="text-sm text-slate-400 mt-1">Отмечай выпитое и настраивай профиль</p>
+        </div>
+
+        <hr class="border-slate-800">
+
+        <!-- РАЗДЕЛ 1: ДОБАВИТЬ ЖИДКОСТЬ -->
+        <div class="bg-slate-800/50 p-4 rounded-2xl border border-slate-700/50 space-y-4">
+            <h2 class="text-lg font-semibold text-blue-300">📈 Добавить выпитое</h2>
+            
+            <!-- Выбор напитка из ТЗ -->
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">Тип напитка (в скобках % усвоения):</label>
+                <select id="drink_type" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-500">
+                    <option value="вода">Вода (100%)</option>
+                    <option value="чай">Чай (98%)</option>
+                    <option value="кофе">Кофе (90%)</option>
+                    <option value="сок">Сок (86%)</option>
+                    <option value="молоко">Молоко (87%)</option>
+                    <option value="газировка">Газировка (85%)</option>
+                </select>
+            </div>
+
+            <!-- Быстрые объемы (Пресеты) -->
+            <div>
+                <label class="block text-xs text-slate-400 mb-2">Быстрый выбор объема:</label>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="setVolume(100)" class="bg-slate-900 border border-slate-700 hover:border-blue-500 active:bg-blue-600/20 p-3 rounded-xl text-sm font-medium transition">100 мл</button>
+                    <button type="button" onclick="setVolume(200)" class="bg-slate-900 border border-slate-700 hover:border-blue-500 active:bg-blue-600/20 p-3 rounded-xl text-sm font-medium transition">200 мл</button>
+                    <button type="button" onclick="setVolume(250)" class="bg-slate-900 border border-slate-700 hover:border-blue-500 active:bg-blue-600/20 p-3 rounded-xl text-sm font-medium transition">250 мл</button>
+                </div>
+            </div>
+
+            <!-- Кастомный ввод объема из ТЗ (например, 666 мл) -->
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">Или введи свой объем (мл):</label>
+                <input type="number" id="custom_volume" placeholder="Например: 666" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-500">
+            </div>
+        </div>
+
+        <!-- РАЗДЕЛ 2: НАСТРОЙКИ ПРОФИЛЯ -->
+        <div class="bg-slate-800/50 p-4 rounded-2xl border border-slate-700/50 space-y-4">
+            <h2 class="text-lg font-semibold text-blue-300">⚙️ Настройки</h2>
+            
+            <!-- Установка нормы воды -->
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">Твоя дневная норма (мл):</label>
+                <input type="number" id="daily_norm" value="2000" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-500">
+            </div>
+
+            <!-- Интервал напоминаний -->
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">Напоминания пить воду:</label>
+                <select id="reminders" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-500">
+                    <option value="0">Отключены ❌</option>
+                    <option value="30">Каждые 30 минут</option>
+                    <option value="60">Каждый час</option>
+                    <option value="120">Каждые 2 часа</option>
+                    <option value="180">Каждые 3 часа</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- КНОПКА ОТПРАВКИ -->
+    <div class="mt-6">
+        <button id="submit_btn" onclick="sendDataToBot()" class="w-full bg-blue-500 hover:bg-blue-600 active:scale-[0.98] text-white font-bold p-4 rounded-2xl shadow-lg shadow-blue-500/20 transition duration-150">
+            Сохранить и записать 💾
+        </button>
+    </div>
+
+    <script>
+        // Инициализируем Telegram Web App
+        const tg = window.Telegram.WebApp;
+        tg.ready(); // Сообщаем Telegram, что приложение полностью загрузилось
+        tg.expand(); // Раскрываем окно на максимум для удобства
+
+        // Функция быстрой установки объема по клику на кнопки-пресеты
+        function setVolume(ml) {
+            document.getElementById('custom_volume').value = ml;
+        }
+
+        // Функция сбора данных и отправки в бот
+        function sendDataToBot() {
+            const drinkType = document.getElementById('drink_type').value;
+            const customVolume = document.getElementById('custom_volume').value;
+            const dailyNorm = document.getElementById('daily_norm').value;
+            const reminders = document.getElementById('reminders').value;
+
+            // Простая валидация: пользователь должен ввести хотя бы объем или настраивать профиль
+            if (!customVolume && !dailyNorm) {
+                alert("Пожалуйста, укажите объем жидкости или настройте норму!");
+                return;
+            }
+
+            // Формируем JSON-объект с данными для отправки боту
+            const data = {
+                drink_type: drinkType,
+                volume: parseInt(customVolume) || 0,
+                daily_norm: parseInt(dailyNorm) || 2000,
+                reminders_interval: parseInt(reminders) || 0
+            };
+
+            // Отправляем данные в Telegram-бот. 
+            // Telegram автоматически закроет приложение и "напишет" этот JSON боту от лица юзера.
+            tg.sendData(JSON.stringify(data));
+        }
+    </script>
+</body>
+</html>
