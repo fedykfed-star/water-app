@@ -5,39 +5,74 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Water Tracker</title>
-    <!-- Подключаем Telegram Web App SDK. Без него приложение не сможет общаться с ботом -->
+    <!-- Telegram Web App SDK -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <!-- Подключаем Tailwind CSS для красивого и быстрого дизайна -->
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body {
-            background-color: #0f172a; /* Темная тема (Slate 900) */
+            background-color: #0f172a; /* Slate 900 */
             color: #f8fafc;
             font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        /* Анимация блика на кнопке сохранения */
+        @keyframes shimmer {
+            0% { left: -150%; }
+            50% { left: -150%; } /* Пауза между бликами */
+            100% { left: 150%; }
+        }
+
+        .shimmer-btn {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .shimmer-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -150%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(
+                to right,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.35) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: skewX(-25deg);
+            animation: shimmer 4s infinite ease-in-out;
         }
     </style>
 </head>
 <body class="p-4 flex flex-col justify-between min-h-screen">
 
-    <div class="space-y-6">
-        <!-- Шапка -->
-        <div class="text-center">
-            <h1 class="text-3xl font-extrabold text-blue-400 flex justify-center items-center gap-2">
-                <span>Water</span> <span class="animate-bounce">💧</span>
-            </h1>
-            <p class="text-sm text-slate-400 mt-1">Отмечай выпитое и настраивай профиль</p>
+    <div class="space-y-5">
+        <!-- ШАПКА ПО ТЗ: Капля слева, тексты прижаты влево -->
+        <div class="flex items-center gap-3.5 pt-2">
+            <!-- Твоя идеальная капля (SVG вектор без фона) -->
+            <svg class="w-12 h-12 text-blue-400 drop-shadow-[0_0_8px_rgba(56,189,248,0.5)]" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2C12 2 6 10 6 16C6 19.3137 8.68629 22 12 22C15.3137 22 18 19.3137 18 16C18 10 12 2 12 2Z"/>
+            </svg>
+            <div class="text-left">
+                <h1 class="text-3xl font-black tracking-tight text-blue-400 leading-none">Water</h1>
+                <p class="text-[11px] font-medium text-slate-400 mt-1">Следи за водой - без лишней воды!</p>
+            </div>
         </div>
 
-        <hr class="border-slate-800">
+        <hr class="border-slate-800/80">
 
-        <!-- РАЗДЕЛ 1: ДОБАВИТЬ ЖИДКОСТЬ -->
-        <div class="bg-slate-800/50 p-4 rounded-2xl border border-slate-700/50 space-y-4">
-            <h2 class="text-lg font-semibold text-blue-300">📈 Добавить выпитое</h2>
+        <!-- РАЗДЕЛ: ДОБАВИТЬ НАПИТОК (поменяли название и эмодзи стакана) -->
+        <div class="bg-slate-800/40 p-4 rounded-2xl border border-slate-700/40 space-y-4">
+            <h2 class="text-base font-semibold text-blue-300 flex items-center gap-2">
+                <span>🥤</span> <span>Добавить напиток</span>
+            </h2>
             
-            <!-- Выбор напитка из ТЗ -->
+            <!-- Выбор напитка -->
             <div>
-                <label class="block text-xs text-slate-400 mb-1">Тип напитка (в скобках % усвоения):</label>
-                <select id="drink_type" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-500">
+                <label class="block text-[10px] uppercase font-bold tracking-wider text-slate-500 mb-1.5">Напиток (% зачисления):</label>
+                <select id="drink_type" class="w-full bg-slate-900/90 border border-slate-700/70 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-500 transition">
                     <option value="вода">Вода (100%)</option>
                     <option value="чай">Чай (98%)</option>
                     <option value="кофе">Кофе (90%)</option>
@@ -47,84 +82,105 @@
                 </select>
             </div>
 
-            <!-- Быстрые объемы (Пресеты) -->
+            <!-- Быстрые объемы -->
             <div>
-                <label class="block text-xs text-slate-400 mb-2">Быстрый выбор объема:</label>
+                <label class="block text-[10px] uppercase font-bold tracking-wider text-slate-500 mb-2">Быстрый выбор:</label>
                 <div class="grid grid-cols-3 gap-2">
-                    <button type="button" onclick="setVolume(100)" class="bg-slate-900 border border-slate-700 hover:border-blue-500 active:bg-blue-600/20 p-3 rounded-xl text-sm font-medium transition">100 мл</button>
-                    <button type="button" onclick="setVolume(200)" class="bg-slate-900 border border-slate-700 hover:border-blue-500 active:bg-blue-600/20 p-3 rounded-xl text-sm font-medium transition">200 мл</button>
-                    <button type="button" onclick="setVolume(250)" class="bg-slate-900 border border-slate-700 hover:border-blue-500 active:bg-blue-600/20 p-3 rounded-xl text-sm font-medium transition">250 мл</button>
+                    <button type="button" onclick="setVolume(100)" class="bg-slate-900/60 border border-slate-700/60 hover:border-blue-500/80 active:bg-blue-600/10 p-2.5 rounded-xl text-xs font-semibold transition">100 мл</button>
+                    <button type="button" onclick="setVolume(200)" class="bg-slate-900/60 border border-slate-700/60 hover:border-blue-500/80 active:bg-blue-600/10 p-2.5 rounded-xl text-xs font-semibold transition">200 мл</button>
+                    <button type="button" onclick="setVolume(250)" class="bg-slate-900/60 border border-slate-700/60 hover:border-blue-500/80 active:bg-blue-600/10 p-2.5 rounded-xl text-xs font-semibold transition">250 мл</button>
                 </div>
             </div>
 
-            <!-- Кастомный ввод объема из ТЗ (например, 666 мл) -->
+            <!-- Кастомный ввод -->
             <div>
-                <label class="block text-xs text-slate-400 mb-1">Или введи свой объем (мл):</label>
-                <input type="number" id="custom_volume" placeholder="Например: 666" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-500">
+                <label class="block text-[10px] uppercase font-bold tracking-wider text-slate-500 mb-1.5">Или свой объем (мл):</label>
+                <input type="number" id="custom_volume" placeholder="Например: 666" class="w-full bg-slate-900/90 border border-slate-700/70 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-500 transition">
             </div>
         </div>
 
-        <!-- РАЗДЕЛ 2: НАСТРОЙКИ ПРОФИЛЯ -->
-        <div class="bg-slate-800/50 p-4 rounded-2xl border border-slate-700/50 space-y-4">
-            <h2 class="text-lg font-semibold text-blue-300">⚙️ Настройки</h2>
-            
-            <!-- Установка нормы воды -->
-            <div>
-                <label class="block text-xs text-slate-400 mb-1">Твоя дневная норма (мл):</label>
-                <input type="number" id="daily_norm" value="2000" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-500">
-            </div>
+        <!-- КНОПКА НАСТРОЕК (Шестеренка слева под добавлением выпитого) -->
+        <div class="flex justify-start px-1">
+            <button type="button" onclick="toggleSettings()" class="group flex items-center gap-2 text-slate-400 hover:text-blue-400 transition-colors duration-200">
+                <!-- Иконка шестеренки с анимацией поворота -->
+                <svg class="w-5 h-5 transform group-hover:rotate-90 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+                <span class="text-xs font-semibold tracking-wide uppercase">Настройки</span>
+            </button>
+        </div>
 
-            <!-- Интервал напоминаний -->
-            <div>
-                <label class="block text-xs text-slate-400 mb-1">Напоминания пить воду:</label>
-                <select id="reminders" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-500">
-                    <option value="0">Отключены ❌</option>
-                    <option value="30">Каждые 30 минут</option>
-                    <option value="60">Каждый час</option>
-                    <option value="120">Каждые 2 часа</option>
-                    <option value="180">Каждые 3 часа</option>
-                </select>
+        <!-- СКРЫТОЕ МЕНЮ НАСТРОЕК (Раскрывается плавно) -->
+        <div id="settings_section" class="max-h-0 overflow-hidden opacity-0 transition-all duration-500 ease-in-out bg-slate-800/20 rounded-2xl border border-transparent">
+            <!-- Внутренний контейнер с отступами, чтобы анимация высоты не дергалась -->
+            <div class="p-4 space-y-4">
+                <h3 class="text-sm font-bold text-blue-300 uppercase tracking-wider">⚙️ Параметры профиля</h3>
+                
+                <!-- Установка нормы воды -->
+                <div>
+                    <label class="block text-[10px] uppercase font-bold tracking-wider text-slate-500 mb-1.5">Дневная норма (мл):</label>
+                    <input type="number" id="daily_norm" value="2000" class="w-full bg-slate-900/90 border border-slate-700/70 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-500 transition">
+                </div>
+
+                <!-- Интервал напоминаний -->
+                <div>
+                    <label class="block text-[10px] uppercase font-bold tracking-wider text-slate-500 mb-1.5">Напоминания:</label>
+                    <select id="reminders" class="w-full bg-slate-900/90 border border-slate-700/70 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-500 transition">
+                        <option value="0">Отключены ❌</option>
+                        <option value="30">Каждые 30 минут</option>
+                        <option value="60">Каждый час</option>
+                        <option value="120">Каждые 2 часа</option>
+                        <option value="180">Каждые 3 часа</option>
+                    </select>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- КНОПКА ОТПРАВКИ -->
+    <!-- КНОПКА ОТПРАВКИ (Свечение + Манящий периодический блик) -->
     <div class="mt-6">
-        <button id="submit_btn" onclick="sendDataToBot()" class="w-full bg-blue-500 hover:bg-blue-600 active:scale-[0.98] text-white font-bold p-4 rounded-2xl shadow-lg shadow-blue-500/20 transition duration-150">
-            Сохранить и записать 💾
+        <button id="submit_btn" onclick="sendDataToBot()" class="shimmer-btn w-full bg-blue-500 hover:bg-blue-600 active:scale-[0.98] text-white font-bold p-4 rounded-2xl shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40 transition duration-200">
+            Сохранить
         </button>
     </div>
 
     <script>
-        // Инициализируем Telegram Web App
         const tg = window.Telegram.WebApp;
         tg.ready(); 
         tg.expand(); 
 
-        // --- ЛОГИКА ДЛЯ СОХРАНЕНИЯ СОСТОЯНИЯ ---
-
-        // При загрузке страницы проверяем, есть ли сохраненные данные в памяти телефона
+        // Восстановление данных из localStorage при входе
         window.onload = function() {
             const savedNorm = localStorage.getItem('water_daily_norm');
             const savedReminders = localStorage.getItem('water_reminders_interval');
 
-            // Если нашли сохраненную норму — подставляем её в поле ввода
             if (savedNorm) {
                 document.getElementById('daily_norm').value = savedNorm;
             }
-
-            // Если нашли сохраненный интервал — выбираем нужный пункт в выпадающем списке
             if (savedReminders) {
                 document.getElementById('reminders').value = savedReminders;
             }
         };
 
-        // Функция быстрой установки объема по клику на кнопки-пресеты
+        // Логика плавного переключения видимости настроек
+        function toggleSettings() {
+            const settings = document.getElementById('settings_section');
+            if (settings.classList.contains('max-h-0')) {
+                // Раскрываем
+                settings.classList.remove('max-h-0', 'opacity-0', 'border-transparent');
+                settings.classList.add('max-h-[500px]', 'opacity-100', 'border-slate-700/40');
+            } else {
+                // Схлопываем
+                settings.classList.remove('max-h-[500px]', 'opacity-100', 'border-slate-700/40');
+                settings.classList.add('max-h-0', 'opacity-0', 'border-transparent');
+            }
+        }
+
         function setVolume(ml) {
             document.getElementById('custom_volume').value = ml;
         }
 
-        // Функция сбора данных и отправки в бот
         function sendDataToBot() {
             const drinkType = document.getElementById('drink_type').value;
             const customVolume = document.getElementById('custom_volume').value;
@@ -136,7 +192,6 @@
                 return;
             }
 
-            // Сохраняем настройки в память телефона перед отправкой
             localStorage.setItem('water_daily_norm', dailyNorm);
             localStorage.setItem('water_reminders_interval', reminders);
 
