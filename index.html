@@ -183,7 +183,7 @@
             }
 
             // Логика автоматического сброса прогресса каждый день
-            const todayStr = new Date().toISOString().split('T')[0]; // Получаем дату в формате ГГГГ-ММ-ДД
+            const todayStr = new Date().toLocaleDateString('sv'); // Получаем дату в формате ГГГГ-ММ-ДД
             const lastSavedDate = localStorage.getItem('water_last_saved_date');
 
             if (lastSavedDate !== todayStr) {
