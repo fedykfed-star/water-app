@@ -1,0 +1,20 @@
+name: Water reminders
+on:
+  schedule:
+    - cron: '3-59/5 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency: water-reminders
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check reminders
+        env:
+          SERVER: https://waterh2o.pythonanywhere.com
+          KEY: ${{ secrets.CRON_SECRET }}
+        run: |
+          test -n "$KEY"
+          curl --proto '=https' --max-time 45 --fail --silent --show-error \
+            --request POST --header "Authorization: Bearer $KEY" "$SERVER/reminders"
